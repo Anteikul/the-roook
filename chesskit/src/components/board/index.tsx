@@ -7,7 +7,6 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
-import { wideBoard } from "../Workspace";
 import BoardSurface from "./BoardSurface";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -308,8 +307,7 @@ export default function Board({
       rowGap={1.5}
       sx={{
         width: "100%",
-        pl: showEvaluationBar ? { xs: "30px", sm: "42px" } : 0,
-        [wideBoard]: { pl: 0 },
+        pl: showEvaluationBar ? "var(--eval-gutter, 0px)" : 0,
         "@media (max-height: 540px)": { rowGap: 0.5 },
       }}
     >

@@ -328,7 +328,15 @@ assert.match(layout, /min-aspect-ratio: 3\/2/);
 assert.match(layout, /min-width: 920px/);
 assert.match(layout, /100cqh/);
 assert.match(layout, /grid-template-rows:auto minmax\(0, ?1fr\)/);
-const { boardPanel } = app("@/components/Workspace");
+const { boardPanel, analysisColumn } = app("@/components/Workspace");
+const analysisCss = markup(Box, { sx: analysisColumn });
+assert.match(analysisCss, /--eval-gutter:30px/);
+assert.match(analysisCss, /--eval-gutter:42px/);
+assert.match(analysisCss, /--eval-gutter:0px/);
+assert.match(
+  analysisCss,
+  /max-width:calc\(var\(--board-width\) \+ var\(--eval-gutter\)\)/,
+);
 const scrollPanel = markup(Box, { sx: boardPanel });
 assert.match(scrollPanel, /overflow-y:auto/);
 assert.match(scrollPanel, /overscroll-behavior:contain/);

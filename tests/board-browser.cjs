@@ -25,29 +25,63 @@ const { chromium } = require("playwright");
       await p.getByRole("combobox", { name }).click();
       await p.getByRole("option", { name: value, exact: true }).click();
     };
-    const fixedBoard = async (page) => {
-      await page.waitForFunction(() => {
-        const board = document
-          .querySelector("[data-boardid]")
-          ?.getBoundingClientRect();
-        const controls = document
-          .querySelector('[aria-label="Board controls"]')
-          ?.getBoundingClientRect();
-        const panel = document.querySelector("[data-board-workspace] aside");
-        const root = document.scrollingElement;
-        if (!board || !controls || !panel) return false;
-        const bounds = panel.getBoundingClientRect();
-        return (
-          root.scrollHeight <= innerHeight + 1 &&
-          root.scrollTop === 0 &&
-          board.top >= 0 &&
-          board.bottom <= controls.top + 1 &&
-          controls.bottom <= innerHeight + 1 &&
-          bounds.bottom <= innerHeight + 1 &&
-          bounds.height > 60 &&
-          getComputedStyle(panel).overflowY === "auto"
+    const fixedBoard = async (page, wide = null) => {
+      const viewport = page.viewportSize();
+      const size = viewport.width + "x" + viewport.height;
+      try {
+        await page.waitForFunction((wide) => {
+          const board = document
+            .querySelector("[data-boardid]")
+            ?.getBoundingClientRect();
+          const controls = document
+            .querySelector('[aria-label="Board controls"]')
+            ?.getBoundingClientRect();
+          const panel = document.querySelector("[data-board-workspace] aside");
+          const root = document.scrollingElement;
+          if (!board || !controls || !panel) return false;
+          const bounds = panel.getBoundingClientRect();
+          const layout =
+            wide === null ||
+            (wide ? bounds.left > board.right : bounds.top > board.bottom);
+          return (
+            layout &&
+            board.width > (innerHeight <= 540 ? 160 : 250) &&
+            Math.abs(board.width - board.height) < 2 &&
+            root.scrollWidth <= innerWidth + 1 &&
+            root.scrollHeight <= innerHeight + 1 &&
+            root.scrollTop === 0 &&
+            board.top >= 0 &&
+            board.bottom <= controls.top + 1 &&
+            controls.bottom <= innerHeight + 1 &&
+            bounds.bottom <= innerHeight + 1 &&
+            bounds.height > 60 &&
+            getComputedStyle(panel).overflowY === "auto"
+          );
+        }, wide);
+      } catch (error) {
+        const metrics = await page.evaluate(() => {
+          const rect = (selector) =>
+            document.querySelector(selector)?.getBoundingClientRect().toJSON();
+          const root = document.scrollingElement;
+          return {
+            viewport: [innerWidth, innerHeight],
+            document: [root.scrollWidth, root.scrollHeight, root.scrollTop],
+            main: rect("main"),
+            board: rect("[data-boardid]"),
+            controls: rect('[aria-label="Board controls"]'),
+            panel: rect("[data-board-workspace] aside"),
+          };
+        });
+        console.error("Layout failed", size, JSON.stringify(metrics));
+        throw error;
+      }
+      const box = await page.locator("[data-boardid]").first().boundingBox();
+      console.log("Viewport", size, "board", box.width, "x", box.height);
+      if (wide === false && viewport.width === 320 && viewport.height === 640)
+        assert.ok(
+          box.width >= 265,
+          "The evaluation bar must not reduce the 320px layout twice",
         );
-      });
       const top = await page
         .locator("[data-boardid]")
         .first()
@@ -102,19 +136,7 @@ const { chromium } = require("playwright");
       [1280, 720, true],
     ]) {
       await a.setViewportSize({ width, height });
-      await a.waitForFunction((wide) => {
-        const board = document
-          .querySelector("[data-boardid]")
-          .getBoundingClientRect();
-        const panel = document.querySelector("aside").getBoundingClientRect();
-        return (
-          board.width > (innerHeight <= 540 ? 160 : 250) &&
-          Math.abs(board.width - board.height) < 2 &&
-          document.documentElement.scrollWidth <= innerWidth + 1 &&
-          (wide ? panel.left > board.right : panel.top > board.bottom)
-        );
-      }, wide);
-      await fixedBoard(a);
+      await fixedBoard(a, wide);
     }
     assert.equal(
       await a.locator("header .MuiAvatar-root").first().innerText(),

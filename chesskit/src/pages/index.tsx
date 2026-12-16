@@ -6,7 +6,7 @@ import {
 import { ENGINE_LABELS } from "@/constants";
 import {
   boardLayout,
-  boardColumn,
+  analysisColumn,
   boardToolbar,
   boardPanel,
 } from "@/components/Workspace";
@@ -45,7 +45,7 @@ export default function GameAnalysis() {
   return (
     <Box data-board-workspace="analysis" sx={boardLayout}>
       <PageTitle title="Analysis" />
-      <Box sx={boardColumn}>
+      <Box sx={analysisColumn}>
         <Board />
         <Box sx={boardToolbar}>
           <PanelToolBar />

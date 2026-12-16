@@ -11,7 +11,7 @@ const shortBoard = "@media (max-height: 540px)";
 // Reserve two 40px player rows, two gaps, the toolbar and a little clearance.
 export const boardLayout = {
   "--board-space": "calc(100cqh - 166px)",
-  "--board-width": "calc(var(--board-space) - clamp(96px, 20cqh, 160px))",
+  "--board-width": "calc(var(--board-space) - clamp(84px, 16cqh, 160px))",
   [shortBoard]: { "--board-space": "calc(100cqh - 138px)" },
   height: "100%",
   display: "grid",
@@ -37,6 +37,15 @@ export const boardColumn = {
   maxWidth: "var(--board-width)",
   mx: "auto",
   minWidth: 0,
+} as const;
+
+// Only the square board consumes the vertical space budget. Its evaluation
+// bar needs extra horizontal room when the panel is below the board.
+export const analysisColumn = {
+  ...boardColumn,
+  "--eval-gutter": { xs: "30px", sm: "42px" },
+  [wideBoard]: { "--eval-gutter": "0px" },
+  maxWidth: "calc(var(--board-width) + var(--eval-gutter))",
 } as const;
 
 export const boardToolbar = { py: 1, [shortBoard]: { py: 0.25 } } as const;
