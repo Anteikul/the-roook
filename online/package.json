@@ -1,0 +1,15 @@
+{
+  "name": "the-roook-online",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "chess.js": "1.4.0"
+  },
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

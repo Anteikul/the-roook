@@ -1,0 +1,20 @@
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:18419 {
+	bind 127.0.0.1
+	root * ./chesskit/out
+
+	handle /api/online/* {
+		reverse_proxy 127.0.0.1:18418 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		try_files {path} {path}.html
+		file_server
+	}
+}
